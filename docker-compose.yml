@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: dsmi_stock_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: dsmi
+      POSTGRES_PASSWORD: dsmi_pass_2026
+      POSTGRES_DB: dsmi_stock
+    ports:
+      - "5432:5432"
+    volumes:
+      - dsmi_pgdata:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+
+  app:
+    image: node:20-alpine
+    container_name: dsmi_stock_app
+    working_dir: /app
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      PORT: 3000
+      JWT_SECRET: dsmi_technologies_secret_local_a_changer_2026
+      DATABASE_URL: postgresql://dsmi:dsmi_pass_2026@db:5432/dsmi_stock
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+    command: sh -c "npm install && npm start"
+
+volumes:
+  dsmi_pgdata:
